@@ -39,6 +39,7 @@ env:
   PACKAGE_SOURCES: |
     big-windowmaker/big-wm    ci.yml     big-wm-packages
     big-windowmaker/tabbed-dock ci.yml   tabbed-dock-packages
+    big-windowmaker/big-wm-clock-calendar ci.yml clock-calendar-packages
     big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
     big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
     big-windowmaker/packages  build.yml  packages-big-wm-keyring
@@ -58,7 +59,7 @@ env:
   EXPECTED_PACKAGES: >-
     big-wm-keyring
     big-wm-session big-wm-wayland big-wm-themes big-wm-welcome big-wm-zoom windowmaker wlmaker
-    big-wm-tabbed-dock big-wm-display-resolution big-wm-lockscreen big-wm-name
+    big-wm-tabbed-dock big-wm-clock-calendar big-wm-display-resolution big-wm-lockscreen big-wm-name
     wdm wmake-zones wmpulsemixer big-keyboard thunar-git
 
 jobs:
