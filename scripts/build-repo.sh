@@ -51,7 +51,7 @@ trap 'rm -rf "$GNUPGHOME"' EXIT
 chmod 700 "$GNUPGHOME"
 gpg --batch --quiet --import "$PUBLIC_KEY" 2>/dev/null
 base64 -d <<<"$SIGNING_KEY" | gpg --batch --quiet --import 2>/dev/null
-gpg --batch --list-secret-keys --with-colons "$SIGNING_SUBKEY" | grep -q '^ssb' \
+grep -q '^ssb' < <(gpg --batch --list-secret-keys --with-colons "$SIGNING_SUBKEY") \
     || die "a subchave $SIGNING_SUBKEY não está em SIGNING_KEY"
 
 pkginfo_field() { # arquivo campo

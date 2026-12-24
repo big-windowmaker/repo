@@ -93,7 +93,7 @@ jobs:
             gh release download "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/publicados" \
               -p '*.pkg.tar.zst' -p '*.pkg.tar.zst.sig' -p 'big-wm.manifest'
           fi
-          ls "$RUNNER_TEMP/publicados" | wc -l
+          find "$RUNNER_TEMP/publicados" -type f | wc -l
 
       - name: Artefatos de CI
         env:
@@ -154,7 +154,7 @@ jobs:
           new_pkgs=()
           for f in "$out"/*.pkg.tar.zst "$out"/*.pkg.tar.zst.sig; do
             name=${f##*/}
-            printf '%s\n' "${old[@]}" | grep -qxF "$name" || new_pkgs+=("$f")
+            grep -qxF "$name" < <(printf '%s\n' "${old[@]}") || new_pkgs+=("$f")
           done
           if ((${#new_pkgs[@]})); then
             gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "${new_pkgs[@]}"
