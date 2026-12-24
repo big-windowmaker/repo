@@ -42,6 +42,7 @@ env:
     big-windowmaker/big-wm-clock-calendar ci.yml clock-calendar-packages
     big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
     big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
+    big-windowmaker/big-recovery ci.yml  big-recovery-packages
     big-windowmaker/packages  build.yml  packages-big-wm-keyring
     big-windowmaker/packages  build.yml  packages-windowmaker
     big-windowmaker/packages  build.yml  packages-wlmaker
@@ -57,11 +58,13 @@ env:
     big-windowmaker/packages  build.yml  packages-thunar-git
     big-windowmaker/packages  build.yml  packages-libxfce4ui
     big-windowmaker/packages  build.yml  packages-big-wm-sun-type6
+    big-windowmaker/packages  build.yml  packages-labwc
   EXPECTED_PACKAGES: >-
     big-wm-keyring
     big-wm-session big-wm-wayland big-wm-themes big-wm-welcome big-wm-zoom windowmaker wlmaker
     big-wm-tabbed-dock big-wm-clock-calendar big-wm-display-resolution big-wm-lockscreen big-wm-name
     wdm wmake-zones wmpulsemixer big-keyboard thunar-git big-wm-sun-type6
+    big-recovery labwc
 
 jobs:
   publicar:
@@ -90,7 +93,7 @@ jobs:
             gh release download "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/publicados" \
               -p '*.pkg.tar.zst' -p '*.pkg.tar.zst.sig' -p 'big-wm.manifest'
           fi
-          ls "$RUNNER_TEMP/publicados" | wc -l
+          find "$RUNNER_TEMP/publicados" -type f | wc -l
 
       - name: Artefatos de CI
         env:
@@ -151,7 +154,7 @@ jobs:
           new_pkgs=()
           for f in "$out"/*.pkg.tar.zst "$out"/*.pkg.tar.zst.sig; do
             name=${f##*/}
-            printf '%s\n' "${old[@]}" | grep -qxF "$name" || new_pkgs+=("$f")
+            grep -qxF "$name" < <(printf '%s\n' "${old[@]}") || new_pkgs+=("$f")
           done
           if ((${#new_pkgs[@]})); then
             gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "${new_pkgs[@]}"
