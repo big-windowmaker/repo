@@ -55,7 +55,9 @@ WindowMaker num BigLinux/BigCommunity.
   (e sob demanda). Ele junta o que já está publicado com os artefatos novos,
   fica com a maior versão de cada pacote, confere a assinatura de tudo o que
   já estava publicado, assina o que é novo e o banco (num contêiner sem
-  rede, [`scripts/build-repo.sh`](scripts/build-repo.sh)), e só então
+  rede, [`scripts/build-repo.sh`](scripts/build-repo.sh)), confere que o pacman
+  acha as dependências de cada pacote
+  ([`scripts/check-dependencies.sh`](scripts/check-dependencies.sh)), e só então
   substitui os anexos do release
   [`x86_64`](https://github.com/big-windowmaker/repo/releases/tag/x86_64).
   O `big-wm.manifest` lista nome, versão, arquivo e sha256 de cada pacote.

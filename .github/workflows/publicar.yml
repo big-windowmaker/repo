@@ -7,8 +7,9 @@
 # 3. Num contêiner Manjaro sem rede, escolhe a maior versão de cada pacote,
 #    confere as assinaturas publicadas, assina o que é novo e monta o banco
 #    assinado (scripts/build-repo.sh).
-# 4. Se o manifesto mudou: sobe os pacotes, depois o banco, e apaga os
-#    anexos que saíram.
+# 4. Se o manifesto mudou: confere que o pacman resolve as dependências de cada
+#    pacote (scripts/check-dependencies.sh), sobe os pacotes, depois o banco, e
+#    apaga os anexos que saíram.
 # 5. Verifica num contêiner Manjaro limpo, pela internet, como um usuário:
 #    confia na chave, sincroniza, instala e recusa um pacote adulterado.
 name: publicar
@@ -143,6 +144,16 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: As dependências existem? (contêiner com rede, sem a chave)
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            -v "$RUNNER_TEMP/saida:/out:ro" \
+            "$MANJARO_IMAGE" \
+            bash /repo/scripts/check-dependencies.sh /out \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
 
       - name: Publicar no release
         if: steps.diff.outputs.changed == 'true'
