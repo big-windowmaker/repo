@@ -87,6 +87,16 @@ O repositório sempre publica a **maior** versão de cada pacote. Por isso:
    mesma versão errada (senão ela volta). Quem já instalou a versão errada
    volta com `sudo pacman -Syuu` (o segundo `u` aceita versão menor).
 
+## Trocar um pacote por outro
+
+Um pacote que nenhuma fonte gera mais continua publicado. Quando outro toma o
+lugar dele, acrescente `<pacote>:<substituto>` a `RETIRED_PACKAGES`, no
+`publicar.yml`, e `replaces=('<pacote>')` no PKGBUILD do substituto. O antigo
+sai do repositório na publicação em que o novo entra, e o `sudo pacman -Syu`
+oferece a troca. Os dois não ficam publicados juntos: se conflitam, a
+atualização de quem ainda tem um pacote que ambos substituem para com erro. Foi assim que o `big-wm-fileviewer` substituiu o
+`thunar-git`.
+
 ## A chave
 
 | | Impressão digital | Validade | Onde fica |

@@ -17,6 +17,8 @@
 #   PUBLIC_KEY         chave pública (keys/big-wm.asc): as assinaturas dos
 #                      pacotes já publicados são conferidas com ela
 #   EXPECTED_PACKAGES  nomes que precisam estar no repositório
+#   RETIRED_PACKAGES   <pacote>:<substituto>: o pacote sai do repositório
+#                      quando o substituto está nele
 #
 # Regras:
 #   - de cada pacote fica uma versão só, a maior (vercmp). Empate: fica a
@@ -85,6 +87,13 @@ while IFS= read -r -d '' pkg; do
 done < <(find "$new" -type f -name '*.pkg.tar.zst' -print0 | sort -z)
 
 ((${#best_file[@]} > 0)) || die "nenhum pacote"
+
+for pair in ${RETIRED_PACKAGES:-}; do
+    [[ "$pair" == ?*:?* ]] || die "RETIRED_PACKAGES: esperado <pacote>:<substituto>: '$pair'"
+    if [[ -n "${best_file[${pair#*:}]:-}" ]]; then
+        unset "best_file[${pair%%:*}]"
+    fi
+done
 
 missing=()
 for name in ${EXPECTED_PACKAGES:-}; do
