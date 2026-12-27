@@ -40,6 +40,7 @@ env:
     big-windowmaker/big-wm    ci.yml     big-wm-packages
     big-windowmaker/tabbed-dock ci.yml   tabbed-dock-packages
     big-windowmaker/big-wm-clock-calendar ci.yml clock-calendar-packages
+    big-windowmaker/big-wm-dockapp-center ci.yml dockapp-center-packages
     big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
     big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
     big-windowmaker/big-wm-fileviewer ci.yml fileviewer-packages
@@ -65,7 +66,7 @@ env:
     big-wm-session big-wm-wayland big-wm-themes big-wm-welcome big-wm-zoom windowmaker wlmaker
     big-wm-tabbed-dock big-wm-clock-calendar big-wm-display-resolution big-wm-lockscreen big-wm-name
     wdm wmake-zones wmpulsemixer big-keyboard libthunarx big-wm-sun-type6
-    big-recovery labwc
+    big-recovery labwc big-wm-dockapp-center big-wm-dockapp-catalog
   # <pacote>:<substituto>: sai do repositório quando o substituto entra. Com os
   # dois publicados, quem tem o thunar da distribuição recebe os dois no lugar
   # dele, e o pacman recusa a atualização inteira: o thunar-git conflita com o
