@@ -6,11 +6,11 @@
 # Uso: check-dependencies.sh <saída do build-repo.sh> <servidor publicado>
 #
 # Resolve as dependências de cada pacote num sistema vazio, com o [big-wm]
-# montado antes dos repositórios da distribuição. Uma dependência que ninguém
-# oferece é erro num pacote novo, e num já publicado que se instala com o
-# [big-wm] de hoje: com ela no ar, o pacman recusa a atualização inteira do
-# usuário. Num que já não se instala é só um aviso, para não prender as
-# correções dos outros.
+# montado antes dos repositórios do Manjaro, da BigCommunity e do BigLinux, na
+# ordem do sistema instalado. Uma dependência que ninguém oferece é erro num
+# pacote novo, e num já publicado que se instala com o [big-wm] de hoje: com ela
+# no ar, o pacman recusa a atualização inteira do usuário. Num que já não se
+# instala é só um aviso, para não prender as correções dos outros.
 #
 # Precisa de rede e de root (ou fakeroot), não instala nada.
 set -euo pipefail
@@ -24,13 +24,30 @@ trap 'rm -rf "$work"' EXIT
 pacman_with() { # novo|publicado argumentos
     pacman --config "$work/$1.conf" --dbpath "$work/$1" --logfile /dev/null --noconfirm "${@:2}"
 }
+section() { # nome servidor
+    # Sem assinatura: o contêiner não tem os chaveiros, e aqui só se leem os bancos.
+    printf '\n[%s]\nSigLevel = Never\nServer = %s\n' "$1" "$2"
+}
 add_system() { # novo|publicado servidor
+    # O $repo e o $arch são do pacman.
+    # shellcheck disable=SC2016
+    local biglinux='https://packages.biglinux.com.br/$repo/$arch'
+    # shellcheck disable=SC2016
+    local community='https://repo.communitybig.org/$repo/$arch'
+    local name
     mkdir "$work/$1"
-    awk -v server="$2" '
-        /^\[/ && !/^\[options\]/ && !done { print "[big-wm]\nSigLevel = Never\nServer = " server "\n"; done = 1 }
-        /^\[big-wm\]/ { skip = 1; next }
-        /^\[/ { skip = 0 }
-        !skip' /etc/pacman.conf >"$work/$1.conf"
+    {
+        sed '/^\[core\]/,$d' /etc/pacman.conf
+        section big-wm "$2"
+        section biglinux-priority "$biglinux"
+        for name in core extra multilib; do
+            printf '\n[%s]\nInclude = /etc/pacman.d/mirrorlist\n' "$name"
+        done
+        section community-stable "$community"
+        section community-extra "$community"
+        section biglinux-stable "$biglinux"
+        section biglinux-extra "$biglinux"
+    } >"$work/$1.conf"
     pacman_with "$1" -Sy >/dev/null
 }
 add_system novo "file://$repo"
