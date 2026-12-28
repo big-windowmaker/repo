@@ -55,7 +55,9 @@ WindowMaker num BigLinux/BigCommunity.
   (e sob demanda). Ele junta o que já está publicado com os artefatos novos,
   fica com a maior versão de cada pacote, confere a assinatura de tudo o que
   já estava publicado, assina o que é novo e o banco (num contêiner sem
-  rede, [`scripts/build-repo.sh`](scripts/build-repo.sh)), e só então
+  rede, [`scripts/build-repo.sh`](scripts/build-repo.sh)), confere que o pacman
+  acha as dependências de cada pacote
+  ([`scripts/check-dependencies.sh`](scripts/check-dependencies.sh)), e só então
   substitui os anexos do release
   [`x86_64`](https://github.com/big-windowmaker/repo/releases/tag/x86_64).
   O `big-wm.manifest` lista nome, versão, arquivo e sha256 de cada pacote.
@@ -86,6 +88,16 @@ O repositório sempre publica a **maior** versão de cada pacote. Por isso:
    Antes, confira que o artefato de CI mais novo daquele pacote não é a
    mesma versão errada (senão ela volta). Quem já instalou a versão errada
    volta com `sudo pacman -Syuu` (o segundo `u` aceita versão menor).
+
+## Trocar um pacote por outro
+
+Um pacote que nenhuma fonte gera mais continua publicado. Quando outro toma o
+lugar dele, acrescente `<pacote>:<substituto>` a `RETIRED_PACKAGES`, no
+`publicar.yml`, e `replaces=('<pacote>')` no PKGBUILD do substituto. O antigo
+sai do repositório na publicação em que o novo entra, e o `sudo pacman -Syu`
+oferece a troca. Os dois não ficam publicados juntos: se conflitam, a
+atualização de quem ainda tem um pacote que ambos substituem para com erro. Foi assim que o `big-wm-fileviewer` substituiu o
+`thunar-git`.
 
 ## A chave
 
